@@ -580,6 +580,7 @@ body:has(#fcBox:not([hidden])) .wrap{display:flex;flex-direction:column;min-heig
       <label class="opt"><input type="checkbox" id="enTapBtn"><span><b>Tap for English</b><small>Tap English to show it and tap again to hide it, instead of holding. It stays on for the next words; each word shown with it counts as missed.</small></span></label>
       <div class="pick" id="pickSec" hidden>
         <div><div class="ph">Choose words</div><div class="pnote">Untick the words you don't want to be asked. A new round starts when you close this.</div></div>
+        <div class="pmodes" id="pickParts"></div>
         <div class="pmodes" id="pickModes"></div>
         <div class="pbtns"><button class="btn" id="pickClear" type="button">Clear selection</button><button class="btn" id="pickNone" type="button">None</button></div>
         <div class="pnote" id="pickCount"></div>
@@ -964,20 +965,33 @@ const isHan = c => /[㐀-鿿豈-﫿]/.test(c);
 function seenBefore(L){ const s = new Set(); LESSONS.forEach(x => { if (x.n < L.n) x.words.forEach(w => [...w[0]].forEach(c => s.add(c))); }); return s; }
 function wordAge(w, seen){ const cs = [...w[0]].filter(isHan); if (!cs.length) return 'mix'; return cs.some(c => seen.has(c)) ? 'known' : 'new'; }
 const pickMode = L => (L && L.n && PICK['@' + pickKey(L)]) || 'all';
-function modeWords(L, m){ m = m || pickMode(L); if (m === 'all') return L.words; const seen = seenBefore(L); return L.words.filter(w => wordAge(w, seen) === m); }
+// Vocabulary 1 / 2 (milo, 2026-12-09, lesson 10 on): a lesson with "parts" in lessons.json (the index where each later
+// vocabulary list starts, e.g. [15]) can be narrowed to one list. Kept as PICK['%L<n>'] = 1, 2, …; it applies before "Which words".
+const partCount = L => L && L.n && Array.isArray(L.parts) && L.parts.length ? L.parts.length + 1 : 0;
+const pickPart = L => { const p = partCount(L) && +PICK['%' + pickKey(L)]; return p >= 1 && p <= partCount(L) ? p : 0; };
+function partWords(L, p){ if (p === undefined) p = pickPart(L); if (!p) return L.words; const b = [0, ...L.parts, L.words.length]; return L.words.slice(b[p - 1], b[p]); }
+function modeWords(L, m){ m = m || pickMode(L); const ws = partWords(L); if (m === 'all') return ws; const seen = seenBefore(L); return ws.filter(w => wordAge(w, seen) === m); }
 // The words a quiz on this set asks: the chosen kind, then the ticked ones among them; with nothing ticked it asks the
 // whole kind, and with an empty kind every word.
 function pickWords(L){ const base = modeWords(L); if (!base.length) return L.words; const off = pickOff(L), ws = base.filter(w => !off.has(w[0])); return ws.length ? ws : base; }
 function savePick(){ try { localStorage.setItem(PICK_KEY, JSON.stringify(PICK)); } catch(e) {} }
 function setPick(L, offList){ const k = pickKey(L); if (offList.length) PICK[k] = offList; else delete PICK[k]; savePick(); pickDirty = true; }
+function setPart(L, p){ const k = '%' + pickKey(L); if (!p) delete PICK[k]; else PICK[k] = p; savePick(); pickDirty = true; }
 function setMode(L, m){ const k = '@' + pickKey(L); if (m === 'all') delete PICK[k]; else PICK[k] = m; savePick(); pickDirty = true; }
 function pickNote(){
-  const L = lesson, on = ex === 'vocab' && pickKey(L) && (PICK[pickKey(L)] || pickMode(L) !== 'all');
+  const L = lesson, on = ex === 'vocab' && pickKey(L) && (PICK[pickKey(L)] || pickMode(L) !== 'all' || pickPart(L));
   $('pickNote').textContent = on ? ' · ' + pickWords(L).length + ' of ' + L.words.length + ' words' : '';
 }
 function buildPick(){
   const L = lesson, ok = ex === 'vocab' && !!pickKey(L) && !$('promptBox').hidden;
   $('pickSec').hidden = !ok; if (!ok) return;
+  // Vocabulary 1 / 2: only lessons whose word list has "parts".
+  const pb = $('pickParts'); pb.textContent = ''; pb.hidden = !partCount(L);
+  if (!pb.hidden) [0, ...L.parts.map((_, i) => i + 1), L.parts.length + 1].forEach(p => {
+    const r = el('label', 'pm'), inp = el('input'); inp.type = 'radio'; inp.name = 'pickPart'; inp.checked = pickPart(L) === p;
+    inp.addEventListener('change', () => { setPart(L, p); buildPick(); });
+    r.append(inp, el('span', null, (p ? 'Vocabulary ' + p : 'Whole lesson') + ' '), el('small', null, '(' + partWords(L, p).length + ')')); pb.append(r);
+  });
   // Which words: lessons after the first only (handout topics and lesson 1 have no earlier lesson to compare with).
   const mb = $('pickModes'); mb.textContent = ''; mb.hidden = !(L.n && LESSONS.some(x => x.n < L.n));
   if (!mb.hidden) [['all', 'All words'], ['new', 'Only new characters'], ['known', 'Known or mixed characters']].forEach(([m, label]) => {
