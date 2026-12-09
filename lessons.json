@@ -380,5 +380,45 @@
       ["就","jiù","then"],
       ["貓空","māo kōng","Maokong (place)"]
     ]
+  },
+  {
+    "n": 10,
+    "zh": "第十課",
+    "words": [
+      ["水果","shuǐ guǒ","fruit"],
+      ["黃色","huáng sè","yellow"],
+      ["芒果","máng guǒ","mango"],
+      ["給","gěi","to give"],
+      ["塊","kuài","measure word (pieces of food)"],
+      ["香","xiāng","fragrant"],
+      ["甜","tián","sweet (taste)"],
+      ["紅色","hóng sè","red"],
+      ["西瓜","xī guā","watermelon"],
+      ["吧","ba","particle (guessing)"],
+      ["對","duì","correct, right"],
+      ["以前","yǐ qián","before"],
+      ["機會","jī huì","opportunity"],
+      ["請","qǐng","to treat (sb to sth)"],
+      ["吃吃看","chī chī kàn","to have a taste, try it"],
+      ["拍","pāi","to take (pictures)"],
+      ["笑","xiào","to laugh, to smile"],
+      ["開心","kāi xīn","happy"],
+      ["穿","chuān","to wear, to put on"],
+      ["衣服","yī fú","clothes"],
+      ["旅館","lǚ guǎn","hotel"],
+      ["太太","tài tai","wife"],
+      ["男","nán","boy-, male- (+ noun)"],
+      ["矮","ǎi","short (height)"],
+      ["高","gāo","tall"],
+      ["弟弟","dì di","younger brother"],
+      ["乾淨","gān jìng","clean"],
+      ["窗戶","chuāng hù","window"],
+      ["往","wǎng","toward, to"],
+      ["藍色","lán sè","blue"],
+      ["因為","yīn wèi","because"],
+      ["住","zhù","to stay"],
+      ["上個月","shàng ge yuè","last month"],
+      ["這些","zhè xiē","these"]
+    ]
   }
 ]
