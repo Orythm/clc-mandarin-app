@@ -49,6 +49,10 @@ When the user sends a photo of a vocabulary list:
 
 Fixing a typo works the same way: edit the word in `lessons.json`, confirm with the user, commit, push.
 
+## Word list (生詞表)
+
+The home card Word list opens `/words` (milo, 2026-12-10): every word of lessons 1 to 10 (`WL_MAX` in `index.html`) in lesson order, with characters, pinyin, English, `L<n> · <part>` and the book's example sentence, and a search box that matches characters, pinyin (tone marks and spaces optional) or English, best matches first. Tapping a sentence shows its pinyin. Example sentences live in **`examples.json`**: `{"<lesson n>": {"<word characters>": ["line", "line"]}}`, copied exactly from the textbook's 生詞 pages (one line per speaker in A：/B： dialogues). milo chose the book's sentences over written ones; when adding a lesson, add its examples too, and add any character of a sentence that has no pinyin to `pinyin.json`.
+
 ## Extra vocabulary
 
 Handout words that aren't in any lesson live in **`extra-vocab.json`**, grouped by topic: `[{"id": "food", "zh": "吃的喝的", "en": "Food & drinks", "words": [[characters, pinyin, english]]}]`. Same word format rules; show milo the table before adding words (first 25 approved 2026-10-10). The home card 補充 Vocabulary opens `/extra`, one section per topic with the same two quiz modes as the lessons (`/extra/<id>-py-zh`, `/extra/<id>-zh-py`). When a word is added here, also add it to `pinyin.json` so grammar sentences can use it.

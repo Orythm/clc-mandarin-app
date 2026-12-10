@@ -222,6 +222,20 @@ button.card.gold:hover{border-color:var(--gold)}
 .bsfilter{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
 .bsfilter button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:2em;padding:.35em .9em;font:inherit;font-size:.95rem}
 .bsfilter button.on{background:var(--gold);border-color:var(--gold);color:var(--paper)}
+/* Word list (/words, milo 2026-12-10) */
+.wlq{width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;padding:.6em .8em;border:1px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--fg)}
+.wlq:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.wlh{margin:.9em 0 .3em;font-size:1rem;color:var(--muted);font-weight:600}
+.wlr{border-bottom:1px solid var(--line);padding:.55em .2em}
+.wlr .wlt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15em .7em}
+.wlr .wz{font-family:var(--f-hand);font-size:1.7em;color:var(--accent);line-height:1.2}
+.wlr .wp{font-family:var(--f-py);font-size:1.1em}
+.wlr .we{color:var(--fg)}
+.wlr .wl{margin-left:auto;font-size:.8em;color:var(--muted);white-space:nowrap}
+.wlr .wx{margin-top:.25em;font-family:var(--f-hand);font-size:1.15em;line-height:1.5;color:var(--muted);cursor:pointer;-webkit-user-select:none;user-select:none}
+.wlr .wx.pyon{color:var(--fg)}
+.wlr .wx:not(.pyon) .rt{display:none}
+.wlr .wx div+div{margin-top:.1em}
 .bsrows{list-style:none;margin:0;padding:0;display:grid;gap:.4em}
 .bsrows button{width:100%;display:grid;grid-template-columns:minmax(4.5em,auto) 1fr auto;gap:.2em .8em;align-items:center;text-align:left;border:1px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--fg);font:inherit;padding:.5em .7em}
 .bsrows .bw{font-family:var(--f-hand);font-size:1.5em;color:var(--accent);line-height:1.2}
@@ -451,6 +465,11 @@ body:has(#fcBox:not([hidden])) .wrap{display:flex;flex-direction:column;min-heig
       <span class="lbl">Vocab quiz</span>
       <span class="sub" id="vocabSub">Match pinyin and characters, lesson by lesson</span>
     </button>
+    <button class="card" id="wlCard" type="button" hidden>
+      <span class="ic">生詞表</span>
+      <span class="lbl">Word list</span>
+      <span class="sub" id="wlSub">Search every lesson word: characters, pinyin, English and an example</span>
+    </button>
     <button class="card" id="xCard" type="button" hidden>
       <span class="ic">補充</span>
       <span class="lbl">Vocabulary</span>
@@ -535,6 +554,12 @@ body:has(#fcBox:not([hidden])) .wrap{display:flex;flex-direction:column;min-heig
   <section class="menu gtop" id="bslist" hidden>
     <div class="bsfilter" id="bsFilter"><button type="button" data-f="all">All</button><button type="button" data-f="missing"></button><button type="button" data-f="has"></button><button type="button" data-f="skip"></button></div>
     <ol class="bsrows" id="bsRows"></ol>
+  </section>
+
+  <section class="menu gtop" id="wlist" hidden>
+    <input class="wlq" id="wlQ" type="search" placeholder="Search: 水果, shuiguo, fruit…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <p class="gstat" id="wlStat"></p>
+    <div id="wlRows"></div>
   </section>
 
   <section class="menu gtop" id="mmenu" hidden>
@@ -750,7 +775,7 @@ function hideAll(){
   stopAudio(); closeCard(); drawer(false); pickDirty = false; $('pickNote').textContent = '';
   $('restartBtn').textContent = 'Start over (all words)';
   $('restartBtn').hidden = false;
-  ['home','clearWrap','menu','xmenu','tmenu','gmenu','mmenu','grBox','meta','rail','promptBox','results','board','dict','mwBox','fcBox','gearBtn','bsmenu','bslist','fcHints'].forEach(id => $(id).hidden = true);
+  ['home','clearWrap','menu','xmenu','tmenu','gmenu','mmenu','grBox','meta','rail','promptBox','results','board','dict','mwBox','fcBox','gearBtn','bsmenu','bslist','wlist','fcHints'].forEach(id => $(id).hidden = true);
   hintsDrawer(false); hWord = null;
   $('credit').hidden = false; // the credits footer shows on menus only; exercises hide it
 }
@@ -1805,6 +1830,58 @@ function placeHtab(){
 }
 ['resize', 'scroll'].forEach(t => window.addEventListener(t, placeHtab, { passive: true }));
 if (window.ResizeObserver) new ResizeObserver(placeHtab).observe($('fcCard'));
+// Word list (/words, milo 2026-12-10): every word of lessons 1 to 10, searchable by characters, pinyin (tone marks
+// and spaces optional) or English, with the book's example sentence from examples.json ({"<lesson>": {"<word>": [lines]}}).
+// Tapping a sentence shows its pinyin.
+const WL_MAX = 10;
+let EXAMPLES = {};
+const exLoad = fetch('/examples.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { EXAMPLES = d && typeof d === 'object' ? d : {}; });
+const wlNorm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ü/g, 'u').replace(/v/g, 'u').replace(/[\s'’-]+/g, '');
+function wlItems(){
+  return LESSONS.filter(L => L.n <= WL_MAX).flatMap(L => L.words.map((w, i) => {
+    const part = Array.isArray(L.parts) && L.parts.length ? 1 + L.parts.filter(p => i >= p).length : 0;
+    return { w, L, part, ex: (EXAMPLES[L.n] || {})[w[0]], py: wlNorm(w[1]), en: w[2].toLowerCase() };
+  }));
+}
+function showWords(){
+  hideAll(); $('modeBtn').hidden = false; $('modeBtn').textContent = '← Home';
+  $('title').textContent = '生詞表 · Word list'; $('wlist').hidden = false;
+  exLoad.then(renderWords); window.scrollTo(0,0);
+}
+function renderWords(){
+  if ($('wlist').hidden) return;
+  const raw = $('wlQ').value.trim(), q = raw.toLowerCase(), qn = wlNorm(raw), all = wlItems();
+  let items = all;
+  if (raw) {
+    // Best matches first: exact, then starts with, then contains (characters, pinyin, then English words).
+    const score = it => {
+      const z = it.w[0];
+      if (z === raw || it.py === qn || it.en === q) return 0;
+      if (z.startsWith(raw) || (qn && it.py.startsWith(qn)) || it.en.split(/[ ,()]+/).includes(q)) return 1;
+      if (z.includes(raw) || (qn && it.py.includes(qn)) || it.en.includes(q)) return 2;
+      return 9;
+    };
+    items = all.map(it => [score(it), it]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
+  $('wlStat').textContent = raw ? items.length + (items.length === 1 ? ' word' : ' words') : all.length + ' words · lessons 1 to ' + Math.min(WL_MAX, Math.max(...LESSONS.map(L => L.n))) + ' · tap a sentence for pinyin';
+  const box = $('wlRows'); box.textContent = '';
+  let last = null;
+  items.forEach(it => {
+    if (!raw && it.L !== last) { last = it.L; box.append(el('h2', 'wlh', it.L.zh + ' · Lesson ' + it.L.n)); }
+    const r = el('div', 'wlr'), t = el('div', 'wlt');
+    t.append(el('span', 'wz', it.w[0]), el('span', 'wp', it.w[1]), el('span', 'we', it.w[2]), el('span', 'wl', 'L' + it.L.n + (it.part ? ' · ' + it.part : '')));
+    r.append(t);
+    if (it.ex && it.ex.length) {
+      const x = el('div', 'wx');
+      it.ex.forEach(line => x.append(withPy(el('div'), line)));
+      x.addEventListener('click', () => x.classList.toggle('pyon'));
+      r.append(x);
+    }
+    box.append(r);
+  });
+}
+$('wlQ').addEventListener('input', renderWords);
+$('wlCard').addEventListener('click', () => go('/words'));
 $('bsCard').addEventListener('click', () => go('/bisai'));
 $('bsWord').addEventListener('click', () => go('/bisai/word'));
 $('bsHint').addEventListener('click', () => go('/bisai/hint'));
@@ -1974,7 +2051,9 @@ function pinyinSegs(text){
     if (typeof x === 'string' || (x.zh !== '不' && x.zh !== '一')) return;
     const nx = out[j + 1], pv = out[j - 1];
     const next = nx && typeof nx !== 'string' ? nx.py : null;
-    if (x.zh === '不') x.py = next && tone4(next) ? 'bú' : 'bù';
+    // A不A questions (對不對, 是不是): 不 is neutral.
+    if (x.zh === '不' && next && pv && typeof pv !== 'string' && pv.zh.slice(-1) === [...nx.zh][0]) x.py = 'bu';
+    else if (x.zh === '不') x.py = next && tone4(next) ? 'bú' : 'bù';
     else if (!next || (pv && typeof pv !== 'string' && /^(星期|第)$/.test(pv.zh))) x.py = 'yī';
     else x.py = tone4(next) ? 'yí' : 'yì';
   });
@@ -2458,7 +2537,7 @@ const SLUG = { py2zh: 'py-zh', zh2py: 'zh-py', meaning: 'meaning', write: 'write
 function lessonPath(n, m){ return '/vocab/lesson-' + n + '-' + SLUG[m]; }
 const extraPath = (L, m) => '/extra/' + (L.all ? 'all' : L.id) + '-' + SLUG[m];
 function parentOf(path){
-  if (path === '/vocab' || path === '/extra' || path === '/mock' || path === '/review' || path === '/tones' || path === '/measure' || path === '/grammar' || path === '/questions' || path === '/bisai') return '/';
+  if (path === '/vocab' || path === '/extra' || path === '/mock' || path === '/review' || path === '/tones' || path === '/measure' || path === '/grammar' || path === '/questions' || path === '/bisai' || path === '/words') return '/';
   if (path.startsWith('/bisai/')) return '/bisai';
   // Grammar and question pages nest: /grammar/cards/<id> → /grammar/cards → /grammar
   if (/^\/(grammar|questions)\/cards\/./.test(path)) return path.replace(/\/[^/]+$/, '');
@@ -2476,6 +2555,7 @@ function route(fresh){
 function routeTo(){
   const path = location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/bisai') return showBsMenu();
+  if (path === '/words' && LESSONS.length) return showWords();
   if (path === '/bisai/list') return showBsList();
   if (path === '/bisai/word' || path === '/bisai/hint') return startBs(path.endsWith('word') ? 1 : 2);
   if (path === '/vocab') return showMenu();
@@ -2572,7 +2652,7 @@ const pyLoad = fetch('/pinyin.json', {cache: 'no-cache'}).then(r => r.ok ? r.jso
 Promise.all([fetch('/lessons.json', {cache: 'no-cache'}), mwLoad, clipsLoad, grLoad, pyLoad, xLoad])
   .then(([r, , , , py]) => { if (!r.ok) throw new Error(r.status); return r.json().then(d => [d, py]); })
   .then(([data, py]) => {
-    LESSONS = data; buildMenu(); buildTonesMenu(); buildPy(py);
+    LESSONS = data; buildMenu(); buildTonesMenu(); buildPy(py); $('wlCard').hidden = false;
     $('vocabSub').textContent = LESSONS.length + ' lessons · pinyin, characters, meaning, writing';
     let path = location.pathname.replace(/\/+$/, '') || '/';
     if (path === '/index.html') path = '/';
