@@ -219,8 +219,9 @@
   {
     "n": 6,
     "zh": "第六課",
+    "parts": [23],
     "words": [
-      ["游泳池","yóu yǒng chí","swimming pool"],
+      ["他們","tā men","they"],
       ["學校","xué xiào","school"],
       ["在","zài","to be at, at (a place)"],
       ["山上","shān shàng","on the mountain"],
@@ -258,14 +259,17 @@
       ["大樓","dà lóu","(big) building"],
       ["圖書館","tú shū guǎn","library"],
       ["旁邊","páng biān","beside, next to"],
-      ["教室","jiào shì","classroom"]
+      ["教室","jiào shì","classroom"],
+      ["游泳池","yóu yǒng chí","swimming pool"]
     ]
   },
   {
     "n": 7,
     "zh": "第七課",
+    "parts": [17],
     "words": [
       ["點","diǎn","o'clock"],
+      ["KTV","KTV","karaoke"],
       ["唱歌","chàng gē","to sing"],
       ["分","fēn","minute"],
       ["見面","jiàn miàn","to meet"],
@@ -275,6 +279,7 @@
       ["銀行","yín háng","bank"],
       ["時候","shí hòu","time, when"],
       ["後天","hòu tiān","the day after tomorrow"],
+      ["大安","dà ān","Da'an (district in Taipei)"],
       ["下次","xià cì","next time"],
       ["沒問題","méi wèn tí","no problem"],
       ["對了","duì le","by the way"],
@@ -307,6 +312,7 @@
   {
     "n": 8,
     "zh": "第八課",
+    "parts": [20],
     "words": [
       ["坐","zuò","to take, to travel by"],
       ["火車","huǒ chē","train"],
@@ -348,6 +354,7 @@
   {
     "n": 9,
     "zh": "第九課",
+    "parts": [14],
     "words": [
       ["星期","xīng qí","week"],
       ["回國","huí guó","to return to one's country"],

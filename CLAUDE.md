@@ -26,7 +26,7 @@ All lessons are in **`lessons.json`**. Adding or fixing vocab only ever touches 
 - `n`: lesson number (integer). Lessons are kept sorted by `n`, no duplicates.
 - `zh`: lesson title as 第N課, with N in Chinese numerals (第四課, 第十課, 第十一課).
 - `words`: list of `[characters, pinyin, english]`, in the order they appear in the textbook.
-- `parts` (lesson 10 on, milo 2026-12-09): where each later 生詞 Vocabulary list starts in `words`, e.g. `[15]` when Vocabulary 2 starts at the 16th word. Add it for every new lesson whose book page has Vocabulary 1 and 2; the ⚙ drawer then offers Whole lesson / Vocabulary 1 / Vocabulary 2 (kept as `clc_pick_v1['%L<n>']`, applied before Which words).
+- `parts` (lessons 6 on; milo asked for it on 2026-12-09, lessons 6-9 split from the book pages on 2026-12-10): where each later 生詞 Vocabulary list starts in `words`, e.g. `[15]` when Vocabulary 2 starts at the 16th word. Add it for every new lesson whose book page has Vocabulary 1 and 2; the ⚙ drawer then offers Whole lesson / Vocabulary 1 / Vocabulary 2 (kept as `clc_pick_v1['%L<n>']`, applied before Which words).
 
 ## Word format rules
 
