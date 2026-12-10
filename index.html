@@ -2052,7 +2052,7 @@ function pinyinSegs(text){
     const nx = out[j + 1], pv = out[j - 1];
     const next = nx && typeof nx !== 'string' ? nx.py : null;
     // A不A questions (對不對, 是不是): 不 is neutral.
-    if (x.zh === '不' && next && pv && typeof pv !== 'string' && pv.zh.slice(-1) === [...nx.zh][0]) x.py = 'bu';
+    if (x.zh === '不' && next && pv && typeof pv !== 'string' && (pv.zh === nx.zh || nx.zh.startsWith(pv.zh) || pv.zh.slice(-1) === [...nx.zh][0])) x.py = 'bu';
     else if (x.zh === '不') x.py = next && tone4(next) ? 'bú' : 'bù';
     else if (!next || (pv && typeof pv !== 'string' && /^(星期|第)$/.test(pv.zh))) x.py = 'yī';
     else x.py = tone4(next) ? 'yí' : 'yì';
