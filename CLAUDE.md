@@ -51,7 +51,7 @@ Fixing a typo works the same way: edit the word in `lessons.json`, confirm with 
 
 ## Word list (生詞表)
 
-The home card Word list opens `/words` (milo, 2026-12-10): every word of lessons 1 to 10 (`WL_MAX` in `index.html`) in lesson order, with characters, pinyin, English, `L<n> · <part>` and the book's example sentence, and a search box that matches characters, pinyin (tone marks and spaces optional) or English, best matches first. Tapping a sentence shows its pinyin. Example sentences live in **`examples.json`**: `{"<lesson n>": {"<word characters>": ["line", "line"]}}`, copied exactly from the textbook's 生詞 pages (one line per speaker in A：/B： dialogues). milo chose the book's sentences over written ones; when adding a lesson, add its examples too, and add any character of a sentence that has no pinyin to `pinyin.json`.
+The home card Word list opens `/words` (milo, 2026-12-10): every word of lessons 1 to 11 (`WL_MAX` in `index.html`; raise it when adding a lesson) in lesson order, with characters, pinyin, English, `L<n> · <part>` and the book's example sentence, and a search box that matches characters, pinyin (tone marks and spaces optional) or English, best matches first. Tapping a sentence shows its pinyin. Example sentences live in **`examples.json`**: `{"<lesson n>": {"<word characters>": ["line", "line"]}}`, copied exactly from the textbook's 生詞 pages (one line per speaker in A：/B： dialogues). milo chose the book's sentences over written ones; when adding a lesson, add its examples too, and add any character of a sentence that has no pinyin to `pinyin.json`.
 
 ## Extra vocabulary
 

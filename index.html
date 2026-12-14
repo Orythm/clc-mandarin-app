@@ -1833,7 +1833,7 @@ if (window.ResizeObserver) new ResizeObserver(placeHtab).observe($('fcCard'));
 // Word list (/words, milo 2026-12-10): every word of lessons 1 to 10, searchable by characters, pinyin (tone marks
 // and spaces optional) or English, with the book's example sentence from examples.json ({"<lesson>": {"<word>": [lines]}}).
 // Tapping a sentence shows its pinyin.
-const WL_MAX = 10;
+const WL_MAX = 11;
 let EXAMPLES = {};
 const exLoad = fetch('/examples.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { EXAMPLES = d && typeof d === 'object' ? d : {}; });
 const wlNorm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ü/g, 'u').replace(/v/g, 'u').replace(/[\s'’-]+/g, '');
